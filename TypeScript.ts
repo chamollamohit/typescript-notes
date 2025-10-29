@@ -504,3 +504,121 @@ class Box1<T> {
 }
 
 const newBox = new Box1("toy");
+
+// Type Narrowing - Type narrowing is the process TypeScript uses to refine a broad type into a more specific one within a block of code.
+
+// 1. Typeof
+
+function PrintIds(id: string | number) {
+    if (typeof id === "string") {
+        // ✅ OK!
+        // Inside this block, TypeScript KNOWS 'id' is a 'string'.
+        // The type has been *narrowed* from (string | number) to just (string).
+        console.log(id.toUpperCase());
+    } else {
+        // Inside this block, TypeScript KNOWS 'id' must be a 'number'.
+        console.log(id.toFixed(2));
+    }
+}
+
+// 2. In operator - The in operator is a JavaScript operator that TypeScript uses for type narrowing. It checks if an object has a specific property by its string name.
+
+interface Dog {
+    breed: string;
+    bark(): void;
+    dogName: string;
+}
+
+interface Cat {
+    breed: string;
+    meow(): void;
+    catName: string;
+}
+
+// A function that accepts either a Dog or a Cat
+function makeSound(animal: Dog | Cat) {
+    // We don't know if 'animal' has 'meow' or 'bark' yet
+
+    // We use the 'in' operator to check for a unique property
+    if ("meow" in animal) {
+        // ✅ OK!
+        // Inside this block, TypeScript KNOWS 'animal' is a 'Cat'.
+        // The type has been *narrowed* to 'Cat'.
+        animal.meow();
+        animal.catName;
+    } else {
+        // ✅ OK!
+        // Inside this block, TypeScript knows 'animal' must be a 'Dog'.
+        animal.bark();
+    }
+}
+
+// 3. Instanceof - The instanceof operator is a JavaScript operator that checks if an object is an instance of a specific class (or a class that inherits from it)
+
+class Dog {
+    bark() {
+        console.log("Woof!");
+    }
+}
+
+class Cat {
+    meow() {
+        console.log("Meow!");
+    }
+}
+
+type Pet = Dog | Cat;
+
+function makePetSound(pet: Pet) {
+    if (pet instanceof Dog) {
+        // ✅ TypeScript knows 'pet' is a Dog
+        pet.bark();
+    } else {
+        // ✅ TypeScript knows 'pet' must be a Cat
+        pet.meow();
+    }
+}
+
+// Use typeof for primitives: if (typeof x === "string")
+
+// Use in for plain object shapes/interfaces: if ("meow" in animal)
+
+// Use instanceof for classes: if (pet instanceof Dog)
+
+// Type Predicate - A type predicate is a special return type for a function in TypeScript that tells the compiler a value is a more specific type within a certain block of code.
+
+// This is the type predicate function
+
+interface Dog {
+    breed: string;
+    bark(): void;
+}
+
+interface Cat {
+    breed: string;
+    meow(): void;
+}
+
+type Pets = Dog | Cat;
+
+// Its return type is "pet is Cat", not "boolean"
+function isCat(pet: Pets): pet is Cat {
+    // We return a boolean, but TypeScript
+    // understands the special return type.
+    return (pet as Cat).meow !== undefined;
+}
+
+// --- Now we can use it! ---
+
+function makeSounds(pet: Pets) {
+    if (isCat(pet)) {
+        // ✅ OK!
+        // Inside this 'if' block, TypeScript NOW KNOWS
+        // that 'pet' has been narrowed down to a 'Cat'.
+        pet.meow();
+    } else {
+        // ✅ OK!
+        // TypeScript knows it must be a 'Dog' here.
+        pet.bark();
+    }
+}
